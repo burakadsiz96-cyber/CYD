@@ -14,7 +14,7 @@ küçük bir kitaba dönüştürüyor. Tıp okuyan, old money tarzını seven bi
 | Kitap parçası | İşlevi |
 |---|---|
 | Ön kapak | Ekran, varak çerçeveli bir levha gibi kapakta duruyor. Üstte yaldız başlık levhası, altta Asklepios asalı arma, ön kenar köşelerinde pirinç köşelikler var |
-| Sayfa bloğu | Kartı, pili ve şarj devresini taşıyor. Baş, kuyruk ve ön kenarda krem sayfa çizgileri; ön kenardaki bazı "sayfa aralıkları" havalandırma yarığı. Başta kartın USB-C'si, şarj girişi, anahtar ve kurdele |
+| Sayfa bloğu | Kartı, pili ve şarj devresini taşıyor. Baş, kuyruk ve ön kenarda krem sayfa çizgileri; ön kenardaki bazı "sayfa aralıkları" havalandırma yarığı. Başta şarj girişi, anahtar ve kurdele; kuyrukta kartın USB-C'si (kart, ekran dik dururken USB altta kalacak şekilde takılır) |
 | Yuvarlak sırt | Kabartma bantları var, içinde kalem tüneli. Tepedeki kırmızı kapitalbant kalemin başlığı: yuvasına tık diye oturur (tırnak), çekince kalem çıkar, baş aşağıda düşmez |
 | Kırmızı kurdele ayraç | Anahtarlık deliği |
 | Arka kapak | Fotoğraf çerçevelerindeki gibi tek bir çapraz şövale ayağı |
@@ -115,7 +115,8 @@ kullan.
    - TP4056'yı yatağına, USB-C başa bakacak şekilde yerleştir;
    - MT3608'i yan tırnaklarının arasına bantla;
    - anahtarı beşiğine, kolu baştaki yarıktan çıkacak şekilde yerleştir.
-   Kabloları yukarıdaki sırayla lehimle, P1 kablosunu karta tak.
+   Kabloları yukarıdaki sırayla lehimle. MT3608'den P1'e giden iki kablo pilin sırt tarafındaki kanaldan kuyruğa iner,
+   kuyruk basamağındaki oyuktan geçip kartın P1'ine takılır.
 7. Arka kapağı kapat: tırnaklar tık diye oturur. 3 arka köşeliği yapıştır. Açmak için arka kapağı kitabın
    kenarındaki 2 mm'lik paydan tırnakla kaldır; tırnaklar esneyip bırakır.
 8. Kapitalbandı kalemin arka ucuna yapıştır, kalemi sırtın tepesinden tünele it; başlık tık diye oturur.
@@ -125,9 +126,10 @@ kullan.
 | Parametre | Varsayılan | Ne |
 |---|---|---|
 | `delik_araligi_kisa/uzun` | 42 × 78 mm | Kart montaj delikleri |
-| `ekran_kaydirma` | −3,3 mm | Görüntü alanının kart ortasına göre kayması (ölçüldü: USB kenarına 18 mm); pencere buna göre |
+| `ekran_kaydirma` | −3,3 mm | Görüntü alanının kart ortasına göre kayması (+ USB tarafı; ölçüldü: USB kenarına 18 mm) |
+| `cam_kaydirma` | −1,7 mm | Camın kart ortasına göre kayması (+ USB tarafı). Pencere camın tamamı: 45 × 69 mm (ölçüldü) |
 | `cam_kaydirma` | −1,7 mm | Camın (70×50) kart ortasına göre kayması; kart ayakları cama göre düz kesilir |
-| `usb_x` | 35,6 mm | Kartın USB-C'sinin kitabın sırt kenarına uzaklığı (baş delik buna göre) |
+| `usb_x` | 35,0 mm | Kartın USB-C'sinin kitabın sırt kenarına uzaklığı (kuyruktaki delik buna göre) |
 | `kalem_cap` / `kalem_boy` | 5 / 87 mm | Kalemini ölç (tünel 98 mm'ye kadar alır) |
 | `ayak_acisi` | 40° | Ayak durdurağı; büyütürsen kitap daha çok yaslanır |
 

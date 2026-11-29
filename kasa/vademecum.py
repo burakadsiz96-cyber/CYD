@@ -36,8 +36,9 @@ HOLE_X = model.param("delik_araligi_kisa", 42.0, min=36, max=46, unit="mm")
 HOLE_Y = model.param("delik_araligi_uzun", 78.0, min=70, max=82, unit="mm")
 VIEW_DY = model.param("ekran_kaydirma", -3.3, min=-6, max=6, unit="mm")    # görüntü alanının kart ortasına göre kayması (+ USB tarafı); ölçüldü: USB kenarına 18 mm
 LCD_DY = model.param("cam_kaydirma", -1.7, min=-6, max=6, unit="mm")       # camın (70x50) kart ortasına göre kayması (+ USB tarafı); fotoğraftan
-USB_X = model.param("usb_x", 38.8, min=30, max=46, unit="mm")              # kartın USB-C'si (kitabın sırtından); ölçüldü (iki fotoğraf): sırt tarafı montaj deliğinden 22,85 mm
-P1_X = 27.8                                # kartın P1 konnektörü (iki fotoğraf: montaj deliğinden ~11,9 mm)
+USB_X = model.param("usb_x", 35.0, min=28, max=46, unit="mm")              # kartın USB-C'si (kitabın sırtından); karttaki ölçü (bir montaj deliğinden 22,85 mm), kart 180° dönük: 2*XB - 38,8
+P1_X = 46.0                                # kartın P1 konnektörü (fotoğrafta ~46 mm; kart 180° dönük)
+USB_SIGN = -1                              # kartın USB-C ve P1 kenarı kuyrukta (-y): kart kasada ekran dik dururken USB altta (kullanıcının fotoğrafı)
 STYLUS_D = model.param("kalem_cap", 5.0, min=3.5, max=5.6, unit="mm")
 STYLUS_L = model.param("kalem_boy", 87.0, min=60, max=98, unit="mm")
 STRUT_STOP = model.param("ayak_acisi", 40.0, min=30, max=50, unit="deg")
@@ -56,8 +57,11 @@ Z_PCB1 = ZC1 - LCD_T                       # kart ön yüzü 19.0
 Z_PCB0 = Z_PCB1 - PCB_T                    # 17.4
 Z_LOW = Z_PCB0 - BACK_PARTS                # 12.0: kartın altındaki parçaların başladığı yükseklik
 LX0, LX1, LY0, LY1 = CX0 + 1.6, CX1 - 1.3, CY0 + 2.4, CY1 - 2.4   # kartın altındaki geniş boşluk (pil, TP4056, MT3608)
-WX, WY = XB, YB + VIEW_DY                  # ekran penceresi merkezi
-WIN_W, WIN_H = VIEW_W + 0.8, VIEW_H + 0.8
+LCD_Y = YB + USB_SIGN * LCD_DY            # camın merkezi (dünya y)
+VIEW_Y = YB + USB_SIGN * VIEW_DY          # görüntü alanının merkezi (dünya y)
+GLASS_W, GLASS_H = 45.0, 69.0              # camın görünen siyah alanı, ölçüldü (4,5 x 6,9 cm)
+WX, WY = XB, LCD_Y                         # ekran penceresi: camın tamamı (köşelere parmakla dokunulabilsin)
+WIN_W, WIN_H = GLASS_W, GLASS_H
 
 BOARD_HOLES = [(XB + sx * HOLE_X / 2, YB + sy * HOLE_Y / 2) for sx in (-1, 1) for sy in (-1, 1)]
 # arka kapak vidasız: dört esnek tırnak (merkez, duvar normali, en); kanca sayfa bloğundaki cebe oturur
@@ -162,9 +166,10 @@ def _frame_line(w, h, r, x, y, width=0.5):
 
 
 # ============================================================== ön kapak (A)
-_FRAME_HALF = (VIEW_H + 0.8 + 5.2) / 2 + 0.25
-TITLE_Y = round((YB + VIEW_DY + _FRAME_HALF + H - 4.0) / 2, 1)        # pencere çerçevesi ile kenar süsü arasının ortası
-CART_Y = round((YB + VIEW_DY - _FRAME_HALF + 4.0) / 2, 1)
+EDGE_IN = 2.0                              # kenar süsünün kenardan içeriliği (pencere büyüyünce 4 -> 2)
+_WIN_HALF = WIN_H / 2 + 1.0                 # pencere + dış pah
+TITLE_Y = round((WY + _WIN_HALF + H - EDGE_IN) / 2, 1)          # pencere pahı ile kenar süsü arasının ortası
+CART_Y = round((WY - _WIN_HALF + EDGE_IN) / 2, 1)
 
 
 def _title_plate_outline():
@@ -185,14 +190,13 @@ def front_cover():
     a = a.fillet(0.6, a.faces().sort_by(bd.Axis.Z)[-1].outer_wire().edges())
     win = bd.Pos(WX, WY, T + 0.01) * (bd.Rot(180, 0, 0) * bd.extrude(_rrf(WIN_W + 2.0, WIN_H + 2.0, 2.0), amount=1.0, taper=45))
     win += _slab(_rrf(WIN_W, WIN_H, 1.0, WX, WY), ZC1 - 0.1, T + 0.1)
-    engr = _frame_line(WIN_W + 5.2, WIN_H + 5.2, 2.5, WX, WY)                       # varak çerçeve
-    engr += _frame_line(W - SP - 8.0, H - 8.0, 1.6, (SP + W) / 2, H / 2)             # kenar süsü
+    engr = _frame_line(W - SP - 2 * EDGE_IN, H - 2 * EDGE_IN, 1.6, (SP + W) / 2, H / 2)   # kenar süsü (pencere çerçevesi yok: pencere camın tamamı)
     recess = _title_plate_outline() + _cartouche_outline(0.2)
     recess = bd.offset(recess, 0.2)
     for cx, cy, sx, sy in FRONT_CORNERS:
         recess += _tri(cx, cy, sx, sy, 11.2)
     cuts = [win, _slab(engr, T - 0.35, T + 0.1), _slab(recess, T - 0.6, T + 0.1)]
-    lcd_clear = _box(XB - LCD_W / 2 - 0.3, XB + LCD_W / 2 + 0.3, YB + LCD_DY - LCD_H / 2 - 0.2, YB + LCD_DY + LCD_H / 2 + 0.2, Z_PCB1 - 1, ZC1 + 1)
+    lcd_clear = _box(XB - LCD_W / 2 - 0.3, XB + LCD_W / 2 + 0.3, LCD_Y - LCD_H / 2 - 0.2, LCD_Y + LCD_H / 2 + 0.2, Z_PCB1 - 1, ZC1 + 1)
     adds = [_cyl(2.75, Z_PCB1, ZC1 + 0.01, x, y) - lcd_clear for x, y in BOARD_HOLES]   # kart ayakları (cama bakan yüzü düz)
     adds += [_cyl(APIN_R, ZC1 - APIN_H, ZC1 + 0.01, x, y) for x, y in A_PINS]      # sayfa bloğu pimleri (Ø3)
     adds += [bd.Pos(x, y, ZC1 - 0.6) * bd.Cone(APIN_R, APIN_R + 0.6, 0.61, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for x, y in A_PINS]   # kök pahı
@@ -230,15 +234,15 @@ def page_block():
         z += 0.8
         k += 1
     cuts = [_union(lines), *vents]
-    # baş: TP4056 USB-C (şarj), anahtar kolu, kartın USB-C'si, kurdele
+    # baş: TP4056 USB-C (şarj), anahtar kolu, kurdele; kuyruk: kartın USB-C'si ve P1 kabloları
     usbc = _box(USBC_X - 3.1, USBC_X + 3.1, LY1 - 0.5, CY1 + 1, USBC_Z - 2.1, USBC_Z + 2.1)
     usbc += _ycyl(2.1, LY1 - 0.5, CY1 + 1, USBC_X - 3.1, USBC_Z) + _ycyl(2.1, LY1 - 0.5, CY1 + 1, USBC_X + 3.1, USBC_Z)
     cuts.append(usbc)
     cuts.append(_box(USBC_X - 6.4, USBC_X + 6.4, CY1 - 1.2, CY1 + 1, ZC0 - 0.6, ZC0 + 0.6 + 8 * 0.8 + 0.4 + 0.8))
     cuts.append(_box(SW_X - 5.4, SW_X + 5.4, LY1 - 0.5, CY1 + 1, ZC0 + 0.6 + 0.8 * 1 + 0.4, ZC0 + 0.6 + 0.8 * 7))   # anahtar kolu yarığı 10,8 x 4,4, sayfa çizgileriyle hizalı
-    usb_win = bd.Pos(USB_X, Z_PCB0 - 1.6) * bd.RectangleRounded(12.4, 7.2, 2.5)                   # kartın USB-C'si: fiş gövdesi kadar
-    cuts.append(bd.extrude(bd.Plane.XZ.offset(-(CY1 + 1)) * usb_win, amount=CY1 + 1 - (KY1 - 0.5)))
-    cuts.append(_box(P1_X - 6.0, P1_X + 6.0, KY1 - 0.5, LY1, Z_LOW - 0.1, Z_PCB1))                # P1 fişi ve kabloları için oyuk
+    usb_win = bd.Pos(USB_X, Z_PCB0 - 1.6) * bd.RectangleRounded(12.4, 7.2, 2.5)                   # kartın USB-C'si (kuyrukta): fiş gövdesi kadar
+    cuts.append(bd.extrude(bd.Plane.XZ.offset(-(KY0 + 0.5)) * usb_win, amount=KY0 + 0.5 - (CY0 - 1)))
+    cuts.append(_box(LX0, P1_X + 6.0, LY0, KY0 + 0.5, Z_LOW - 0.1, Z_PCB1))                      # P1 fişi ve kabloları: kuyruk basamağında sırt tarafındaki kablo kanalına uzanan oyuk
     cuts.append(_box(RIB_X - RIB_W / 2 - 0.2, RIB_X + RIB_W / 2 + 0.2, KY1 - 0.5, CY1 + 1, RIB_Z - 0.05, RIB_Z + RIB_T + 0.15))
     cuts.append(_box(RIB_X - RIB_W / 2 - 2.2, RIB_X + RIB_W / 2 + 2.2, KY1 - 0.5, KY1 + 2.4, RIB_Z - 0.5, RIB_Z + 2.3))
     # vida pilotları (arka kapak), pim delikleri (ön kapak, sırt)
@@ -486,8 +490,8 @@ def internals():
     pcb = _box(XB - PCB_W / 2, XB + PCB_W / 2, YB - PCB_H / 2, YB + PCB_H / 2, Z_PCB0, Z_PCB1)
     for x, y in BOARD_HOLES:
         pcb -= _cyl(1.6, Z_PCB0 - 0.1, Z_PCB1 + 0.1, x, y)
-    lcd = _box(XB - LCD_W / 2, XB + LCD_W / 2, YB - LCD_H / 2 + LCD_DY, YB + LCD_H / 2 + LCD_DY, Z_PCB1, ZC1 - 0.03)
-    glass = _box(WX - VIEW_W / 2, WX + VIEW_W / 2, WY - VIEW_H / 2, WY + VIEW_H / 2, ZC1 - 0.03, ZC1 - 0.01)
+    lcd = _box(XB - LCD_W / 2, XB + LCD_W / 2, LCD_Y - LCD_H / 2, LCD_Y + LCD_H / 2, Z_PCB1, ZC1 - 0.03)
+    glass = _box(XB - VIEW_W / 2, XB + VIEW_W / 2, VIEW_Y - VIEW_H / 2, VIEW_Y + VIEW_H / 2, ZC1 - 0.03, ZC1 - 0.01)
     x0, x1, y0, y1 = BAT
     bat = _box(x0, x1, y0, y1, B_T + 0.2, B_T + 0.2 + BAT_T)
     tx0, tx1, ty0, ty1 = TP
@@ -531,15 +535,16 @@ def wires():
     zp_tp, zp_mt = TP_Z0 + 1.6 + 0.9, B_T + 0.05 + 2.6 + 0.9
     pin_y = LY1 - SW_BODY - 4.3
     zc = 10.4                                                        # TP4056 ve MT3608'in üstünden geçiş yüksekliği
-    p1 = (P1_X, KY1 - 2.5, Z_LOW - 1.0)                                # kartın P1 konnektörü (VIN/GND)
+    p1 = (P1_X, KY0 + 2.5, Z_LOW + 1.0)                                # kartın P1 konnektörü (VIN/GND), kuyruk tarafında
+    xr, zk = LX0 + 3.2, Z_LOW + 1.0                                     # sırt tarafı kablo kanalı (pilin yanında), kuyruk oyuğu yüksekliği
     routes = {
         "pil_arti": [(x0 - 0.4, y1 - 3.0, 7.0), (LX0 + 2.0, y1 - 1.0, 9.5), (LX0 + 2.0, ty0 - 4.0, 9.5), (tx0 + 4.0, ty0 + 1.0, zp_tp)],
         "pil_eksi": [(x0 - 0.4, y1 - 5.0, 5.5), (LX0 + 1.0, y1 + 1.0, 8.0), (LX0 + 1.2, ty0 - 5.0, 8.0), (tx0 + 7.5, ty0 + 1.0, zp_tp)],
         "out_arti_anahtar": [(tx1 - 2.0, ty0 + 1.0, zp_tp), (bx0 - 0.6, ty0 + 2.0, zc), (bx0 - 0.6, pin_y - 3.0, zc), (SW_X + 2.0, pin_y, SW_Z)],
         "anahtar_vin_arti": [(SW_X - 2.0, pin_y, SW_Z), (bx0 + 3.5, by1 + 2.0, SW_Z), (bx0 + 3.5, by1 - 1.5, zp_mt)],
         "out_eksi_vin_eksi": [(tx1 - 5.0, ty0 + 1.0, zp_tp), (bx0 + 2.0, ty0 + 4.0, zc), (bx1 - 3.5, by1 - 6.0, zc), (bx1 - 3.5, by1 - 1.5, zp_mt)],
-        "vout_p1_arti": [(bx0 + 3.5, by0 + 1.5, zp_mt), (bx0 + 3.5, by0 - 1.0, 8.0), (bx0 - 0.6, by0 + 2.0, zc + 0.4), (bx0 - 0.6, ty0 - 1.0, zc + 0.4), (p1[0] + 1.0, p1[1] - 8.0, zc + 0.4), (p1[0] + 1.0, p1[1], p1[2])],
-        "vout_p1_eksi": [(bx1 - 3.5, by0 + 1.5, zp_mt), (bx1 - 3.5, by0 - 1.0, 8.0), (bx1 - 1.0, by0 + 6.0, zc), (bx1 - 1.0, by1 - 10.0, zc), (bx1 - 6.0, by1 + 3.0, zc), (p1[0] - 1.0, p1[1] - 4.0, zc), (p1[0] - 1.0, p1[1], p1[2])],
+        "vout_p1_arti": [(bx0 + 3.5, by0 + 1.5, zp_mt), (bx0 + 3.5, by0 - 1.0, 7.5), (bx0 - 2.0, y1 + 1.9, 7.6), (xr, y1 + 1.9, 7.6), (xr, y1 - 2.0, 6.2), (xr, LY0 + 4.4, 6.2), (xr, LY0 + 4.4, zk), (p1[0] + 1.0, LY0 + 4.4, zk), (p1[0] + 1.0, p1[1], p1[2])],
+        "vout_p1_eksi": [(bx1 - 3.5, by0 + 1.5, zp_mt), (bx1 - 3.5, by0 - 1.0, 7.5), (bx1 - 3.5, y1 + 3.0, 5.4), (xr, y1 + 3.0, 5.4), (xr, y1, 4.4), (xr, LY0 + 2.5, 4.4), (xr - 0.4, LY0 + 2.5, zk), (p1[0] - 1.0, LY0 + 2.5, zk), (p1[0] - 1.0, p1[1], p1[2])],
     }
     return [_lab(_wire(pts), "ic_kablo_" + k, "#c8202a" if "arti" in k else "#222222") for k, pts in routes.items()]
 
