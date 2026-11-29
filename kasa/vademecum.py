@@ -184,6 +184,24 @@ FRONT_CORNERS = [(W, 0.0, -1, 1), (W, H, -1, -1)]
 BACK_CORNERS = [(SP, 0.0, 1, 1), (SP, H, 1, -1), (W, H, -1, -1)]
 
 
+
+def _takoz(corners, leg, z0, up):
+    """Baskı için sökülebilir köşe takozu: köşelik yuvasının altını doldurur, yuvanın tavanıyla arasında 0,2 mm
+    boşluk kalır (destek gibi). 0,2 mm taban + üstte ızgara çubuklar (az temas), köşeden dışarı taşan tutma dili."""
+    out = []
+    for cx, cy, sx, sy in corners:
+        tri = bd.offset(_tri(cx, cy, sx, sy, leg), -0.4)
+        tab = _rrf(7.0, 7.0, 1.0, cx, cy)                                        # tutma dili (yarısı kitabın dışında)
+        base = _slab(tri + tab, z0, z0 + up * 0.2) if up > 0 else _slab(tri + tab, z0 - 0.2, z0)
+        ribs = []
+        for k in range(-12, 13):                                                # köşeye doğru uzanan çubuklar
+            c = k * 1.6
+            ribs.append(bd.Pos(cx + sx * c / 2 ** 0.5, cy - sy * c / 2 ** 0.5) * bd.Rot(0, 0, 45 * sx * sy) * bd.Rectangle(0.8, 40.0))
+        grid = _union([r for r in ribs]) & tri
+        top = _slab(grid, z0 + 0.2, z0 + 0.4) if up > 0 else _slab(grid, z0 - 0.4, z0 - 0.2)
+        out.append(base + top)
+    return _union(out)
+
 @memo
 def front_cover():
     a = _slab(_rrf(W - SP, H, 1.2, (SP + W) / 2, H / 2), ZC1, T)
@@ -648,14 +666,23 @@ def _flip(shape, top):
     return bd.Pos(0, 0, top) * (bd.Rot(180, 0, 0) * shape)
 
 
+def _on_kapak_baski():
+    """Ön kapak baskı halinde: köşelik yuvalarına sökülebilir takoz (montaj modelinde yok)."""
+    return _flip(front_cover() + _takoz(FRONT_CORNERS, 11.2, T, -1), T)
+
+
+def _arka_kapak_baski():
+    return back_cover() + _takoz(BACK_CORNERS, 15.2, 0.0, 1)
+
+
 @model
 def p_on_kapak():
-    return _lab(_flip(front_cover(), T), "on_kapak")
+    return _lab(_on_kapak_baski(), "on_kapak")
 
 
 @model
 def p_arka_kapak():
-    return back_cover()
+    return _lab(_arka_kapak_baski(), "arka_kapak")
 
 
 @model
@@ -716,7 +743,7 @@ def _plate(parts, gap=6.0):
 @model
 def t_cikolata():
     """Kapak rengi: ön kapak, arka kapak, sırt, şövale ayağı."""
-    parts = [_lab(_flip(front_cover(), T), "on_kapak"), back_cover(), _lab(bd.Rot(90, 0, 0) * spine(), "sirt"),
+    parts = [_lab(_on_kapak_baski(), "on_kapak"), _lab(_arka_kapak_baski(), "arka_kapak"), _lab(bd.Rot(90, 0, 0) * spine(), "sirt"),
              _lab(bd.Rot(180, 0, 0) * strut_local(), "ayak")]
     return bd.Compound(children=_plate(parts), label="t_cikolata")
 
