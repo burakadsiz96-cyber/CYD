@@ -166,9 +166,10 @@ def _frame_line(w, h, r, x, y, width=0.5):
 
 # ============================================================== ön kapak (A)
 EDGE_IN = 2.0                              # kenar süsünün kenardan içeriliği (pencere büyüyünce 4 -> 2)
-_WIN_HALF = WIN_H / 2 + 1.0                 # pencere + dış pah
-TITLE_Y = round((WY + _WIN_HALF + H - EDGE_IN) / 2, 1)          # pencere pahı ile kenar süsü arasının ortası
-CART_Y = round((WY - _WIN_HALF + EDGE_IN) / 2, 1)
+WIN_FRAME = 2.2                            # pencere çerçeve çizgisi: pencere kenarından 2,2 mm dışarıda (eskiden 2,6; pahla arası ~1 mm)
+_WIN_HALF = WIN_H / 2 + WIN_FRAME + 0.25    # pencere + çerçeve çizgisi
+TITLE_Y = round((WY + _WIN_HALF + H - EDGE_IN - 0.25) / 2, 1)   # çerçeve çizgisi ile kenar süsü arasının ortası
+CART_Y = round((WY - _WIN_HALF + EDGE_IN + 0.25) / 2, 1)
 
 
 def _title_plate_outline():
@@ -189,7 +190,8 @@ def front_cover():
     a = a.fillet(0.6, a.faces().sort_by(bd.Axis.Z)[-1].outer_wire().edges())
     win = bd.Pos(WX, WY, T + 0.01) * (bd.Rot(180, 0, 0) * bd.extrude(_rrf(WIN_W + 2.0, WIN_H + 2.0, 2.0), amount=1.0, taper=45))
     win += _slab(_rrf(WIN_W, WIN_H, 1.0, WX, WY), ZC1 - 0.1, T + 0.1)
-    engr = _frame_line(W - SP - 2 * EDGE_IN, H - 2 * EDGE_IN, 1.6, (SP + W) / 2, H / 2)   # kenar süsü (pencere çerçevesi yok: pencere camın tamamı)
+    engr = _frame_line(WIN_W + 2 * WIN_FRAME, WIN_H + 2 * WIN_FRAME, 2.0, WX, WY)          # varak çerçeve
+    engr += _frame_line(W - SP - 2 * EDGE_IN, H - 2 * EDGE_IN, 1.6, (SP + W) / 2, H / 2)  # kenar süsü
     recess = _title_plate_outline() + _cartouche_outline(0.2)
     recess = bd.offset(recess, 0.2)
     for cx, cy, sx, sy in FRONT_CORNERS:
