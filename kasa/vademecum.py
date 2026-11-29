@@ -247,7 +247,7 @@ def page_block():
     for (cx, cy), (nx, ny), w in LATCHES:                                          # tırnak cepleri
         cuts.append(_latch_box(cx, cy, nx, ny, w + 0.6, -0.05, HOOK + 0.25, LATCH_TOP - 2.0, LATCH_TOP + 0.3))
     cuts += [_cyl(1.2, ZC1 - 2.0, ZC1 + 0.1, x, y) for x, y in A_PINS]
-    cuts += [_xcyl(1.2, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]
+    cuts += [_xcyl(1.65, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]           # sırt pimi delikleri Ø3,3 (pay aynı: 0,15 mm)
     for cut in cuts:
         c -= cut
     block = _lab(c, "sayfa")
@@ -280,7 +280,7 @@ def spine():
     d -= _ycyl(3.45, H - 4.2, H + 1, PEN_X, PEN_Z)                                   # kapitalbant yuvası (et 0.8)
     d += _ycyl(3.5, H - 0.8, H - 0.2, PEN_X, PEN_Z) - _ycyl(3.25, H - 1, H, PEN_X, PEN_Z)   # tırnak halkası (0.15 mm sıkı geçer)
     for y in D_PINS:
-        d += _xcyl(1.05, SP - 0.01, SP + 1.4, y, PEN_Z)
+        d += _xcyl(1.5, SP - 0.01, SP + 1.4, y, PEN_Z)                              # sırt pimleri Ø2,1 -> Ø3 (pahsız)
     s = _lab(d, "sirt")
     return s
 
