@@ -510,6 +510,9 @@ def internals():
     pen = _ycyl(STYLUS_D / 2, pen_top - STYLUS_L + 3.0, pen_top, PEN_X, PEN_Z)
     pen += bd.Pos(PEN_X, pen_top - STYLUS_L + 3.0, PEN_Z) * (bd.Rot(90, 0, 0) * bd.Cone(
         STYLUS_D / 2, 0.6, 3.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+    usb_y0 = YB - PCB_H / 2 - 0.5 if USB_SIGN < 0 else YB + PCB_H / 2 - 6.8
+    usb = _box(USB_X - 4.47, USB_X + 4.47, usb_y0, usb_y0 + 7.3, Z_PCB0 - 3.2, Z_PCB0)          # kartın USB-C soketi (kartın arkasında, kenarda)
+    pcb += usb
     return [_lab(pcb, "ic_kart", "#d9b81c"), _lab(lcd, "ic_lcd", "#151515"), _lab(glass, "ekran"),
             _lab(bat, "ic_pil", "#b9c3cf"), _lab(tp, "ic_tp4056", "#1f6fd1"), _lab(sw, "ic_anahtar", "#202020"),
             _lab(boost, "ic_yukseltici", "#1f5fc0"), _lab(pen, "kalem")]
