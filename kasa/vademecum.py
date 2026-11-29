@@ -71,8 +71,7 @@ LATCHES = [((54.0, LY1), (0, 1), 8.0),          # baş
            ((63.9, 64.0), (1, 0), 8.0)]         # ön kenar tarafı (iç kaburgaya)
 LATCH_T, LATCH_TOP, HOOK = 1.0, 10.0, 0.5
 PEG_R, PEG_OUT = 1.45, 1.6                      # kart pimleri: Ø2.9, kartın arkasından 1.6 mm çıkar (ısıl perçin)
-A_PINS = [(22.0, CY1 - 3.6), (48.0, CY1 - 3.6), (22.0, CY0 + 3.6), (48.0, CY0 + 3.6)]
-APIN_R, APIN_H, APIN_HOLE = 1.5, 1.6, 1.75   # hizalama pimleri Ø3 (ilk baskıda Ø2,2 kırıldı), delik Ø3,5
+A_PINS = [(22.0, CY1 - 2.6), (48.0, CY1 - 2.6), (22.0, CY0 + 2.6), (48.0, CY0 + 2.6)]
 D_PINS = [31.0, 53.5, 76.0]
 
 # baş kenar portları
@@ -198,8 +197,7 @@ def front_cover():
     cuts = [win, _slab(engr, T - 0.35, T + 0.1), _slab(recess, T - 0.6, T + 0.1)]
     lcd_clear = _box(XB - LCD_W / 2 - 0.3, XB + LCD_W / 2 + 0.3, LCD_Y - LCD_H / 2 - 0.2, LCD_Y + LCD_H / 2 + 0.2, Z_PCB1 - 1, ZC1 + 1)
     adds = [_cyl(2.75, Z_PCB1, ZC1 + 0.01, x, y) - lcd_clear for x, y in BOARD_HOLES]   # kart ayakları (cama bakan yüzü düz)
-    adds += [_cyl(APIN_R, ZC1 - APIN_H, ZC1 + 0.01, x, y) for x, y in A_PINS]      # sayfa bloğu pimleri (Ø3)
-    adds += [bd.Pos(x, y, ZC1 - 0.6) * bd.Cone(APIN_R, APIN_R + 0.6, 0.61, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for x, y in A_PINS]   # kök pahı
+    adds += [_cyl(1.1, ZC1 - 1.8, ZC1 + 0.01, x, y) for x, y in A_PINS]            # sayfa bloğu pimleri
     for s in adds:
         a += s
     for x, y in BOARD_HOLES:                                                        # kart pimleri (ısıl perçin)
@@ -248,10 +246,8 @@ def page_block():
     # vida pilotları (arka kapak), pim delikleri (ön kapak, sırt)
     for (cx, cy), (nx, ny), w in LATCHES:                                          # tırnak cepleri
         cuts.append(_latch_box(cx, cy, nx, ny, w + 0.6, -0.05, HOOK + 0.25, LATCH_TOP - 2.0, LATCH_TOP + 0.3))
-    cuts += [_cyl(APIN_HOLE, ZC1 - APIN_H - 0.4, ZC1 + 0.1, x, y) for x, y in A_PINS]
-    cuts += [_xcyl(APIN_HOLE, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]
-    cuts += [bd.Pos(x, y, ZC1 - 0.65) * bd.Cone(APIN_HOLE, APIN_HOLE + 0.75, 0.75, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for x, y in A_PINS]
-    cuts += [bd.Pos(CX0 + 0.65, y, PEN_Z) * bd.Rot(0, -90, 0) * bd.Cone(APIN_HOLE, APIN_HOLE + 0.75, 0.75, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for y in D_PINS]   # pim kök pahına giriş
+    cuts += [_cyl(1.2, ZC1 - 2.0, ZC1 + 0.1, x, y) for x, y in A_PINS]
+    cuts += [_xcyl(1.2, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]
     for cut in cuts:
         c -= cut
     block = _lab(c, "sayfa")
@@ -284,8 +280,7 @@ def spine():
     d -= _ycyl(3.45, H - 4.2, H + 1, PEN_X, PEN_Z)                                   # kapitalbant yuvası (et 0.8)
     d += _ycyl(3.5, H - 0.8, H - 0.2, PEN_X, PEN_Z) - _ycyl(3.25, H - 1, H, PEN_X, PEN_Z)   # tırnak halkası (0.15 mm sıkı geçer)
     for y in D_PINS:
-        d += _xcyl(APIN_R, SP - 0.01, SP + APIN_H, y, PEN_Z)                       # Ø3 (ilk baskıda Ø2,1 kırıldı)
-        d += bd.Pos(SP - 0.01, y, PEN_Z) * bd.Rot(0, 90, 0) * bd.Cone(APIN_R + 0.6, APIN_R, 0.61, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))   # kök pahı
+        d += _xcyl(1.05, SP - 0.01, SP + 1.4, y, PEN_Z)
     s = _lab(d, "sirt")
     return s
 
@@ -367,8 +362,8 @@ def back_cover():
     b += block
     # pil tırnakları (pil kuyruk, sırt ve ön kenar duvarlarına yaslanır; baş tarafında iki tırnak)
     x0, x1, y0, y1 = BAT
-    b += _box(x0 + 2.0, x0 + 12.0, y1 + 0.3, y1 + 1.5, B_T - 0.01, B_T + 2.6)
-    b += _box(x1 - 10.0, x1 - 1.5, y1 + 0.3, y1 + 1.5, B_T - 0.01, B_T + 2.6)
+    b += _box(x0 + 2.0, x0 + 12.0, y1 + 0.3, y1 + 2.1, B_T - 0.01, B_T + 2.6)      # 1,2 -> 1,8 mm (baskıda kırıldı)
+    b += _box(x1 - 10.0, x1 - 1.5, y1 + 0.3, y1 + 2.1, B_T - 0.01, B_T + 2.6)
     # TP4056 yatağı ve rayları
     tx0, tx1, ty0, ty1 = TP
     ty1 = min(ty1, LY1 - 0.2)
@@ -378,12 +373,14 @@ def back_cover():
     # MT3608 yan tırnakları
     bx0, bx1, by0, by1 = BOOST
     for yy in (by0 + 6.0, by1 - 12.0):
-        b += _box(bx0 - 1.0, bx0 - 0.2, yy, yy + 6.0, B_T - 0.01, B_T + 2.4)
-        b += _box(bx1 + 0.2, bx1 + 1.0, yy, yy + 6.0, B_T - 0.01, B_T + 2.4)
+        tk = 0.8 if yy > TP[2] - 1.0 else 1.6                                      # 0,8 -> 1,6 mm (baskıda kırıldı); TP4056 yanındaki zaten rayla birleşik
+        b += _box(bx0 - 0.2 - tk, bx0 - 0.2, yy, yy + 6.0, B_T - 0.01, B_T + 2.4)
+        b += _box(bx1 + 0.2, bx1 + 1.8, yy, yy + 6.0, B_T - 0.01, B_T + 2.4)
     # anahtar beşiği: iki yan duvar
     for sx in (-1, 1):
         xw = SW_X + sx * (SW_L / 2 + 0.25)
-        b += _box(*sorted((xw, xw + sx * 1.0)), LY1 - SW_BODY - 0.4, LY1 - 0.1, B_T - 0.01, SW_Z + SW_W / 2)
+        xo = TP[1] + 0.2 if sx < 0 else xw + 2.0                                   # 1 -> ~2 mm (baskıda kırıldı); sırt taraftaki TP4056 rayına kadar dolu
+        b += _box(*sorted((xw, xo)), LY1 - SW_BODY - 0.4, LY1 - 0.1, B_T - 0.01, SW_Z + SW_W / 2)
     # esnek tırnaklar: kol + rampalı kanca
     for (cx, cy), (nx, ny), w in LATCHES:
         b += _latch_box(cx, cy, nx, ny, w, -0.1 - LATCH_T, -0.1, B_T - 0.01, LATCH_TOP)
