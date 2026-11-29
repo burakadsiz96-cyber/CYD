@@ -1,0 +1,13 @@
+{
+  "name": "AliEnes CYD",
+  "version": "18",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "AliEnes_CYD_v18_0x0.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

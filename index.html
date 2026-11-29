@@ -136,14 +136,77 @@ header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 #result { display: grid; gap: 14px; }
 .empty { color: var(--muted); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .pcard, .bar i { transition: none; } }
+
+/* Ayarlar */
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.gear { flex: none; width: 42px; height: 42px; border-radius: 10px; font-size: 22px; line-height: 1; display: grid; place-items: center; padding: 0; }
+dialog.settings {
+  width: min(420px, calc(100vw - 32px)); background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+}
+dialog.settings::backdrop { background: rgba(0,0,0,.6); }
+.settings h2 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin: 0; font-size: 28px; }
+.settings .shead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.settings .sgroup { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg .btn[aria-pressed="true"] { background: var(--brass); color: #1d1606; border-color: var(--brass); }
+.pirate {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 4px; padding: 12px;
+  background: #0b0d0f; border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+  cursor: pointer; font: 600 15px var(--f-mono); text-align: left;
+}
+.pirate:hover { border-color: #39ff6a; color: #39ff6a; box-shadow: 0 0 16px rgba(57,255,106,.25); }
+.pirate svg { width: 56px; height: 56px; image-rendering: pixelated; flex: none; }
+.pirate small { display: block; font: 400 12px var(--f-body); color: var(--muted); margin-top: 2px; }
+
+/* Hacker teması (korsan açılınca) */
+body.hacker {
+  --felt: #010603; --felt-hi: #04140a; --panel: #020d06; --line: #0f4a25;
+  --ink: #c4ffd4; --muted: #4fbf74; --brass: #39ff6a;
+  --f-display: "JetBrains Mono", ui-monospace, monospace; --f-body: "JetBrains Mono", ui-monospace, monospace;
+  background: radial-gradient(ellipse at 50% 0%, #04140a, #010603 60%) fixed, #010603;
+}
+body.hacker header h1 { text-shadow: 0 0 12px rgba(57,255,106,.45); }
+body.hacker .panel { box-shadow: 0 0 0 1px rgba(57,255,106,.08), 0 0 24px rgba(57,255,106,.06) inset; }
+
+/* Hacker ekranı */
+.hack { position: fixed; inset: 0; z-index: 1000; background: #000; color: #39ff6a; font-family: "JetBrains Mono", ui-monospace, monospace; overflow: hidden; }
+.hack[hidden] { display: none; }
+.hack canvas.rain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hack-stage {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px 16px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; width: 100%;
+}
+.hack-stage:focus-visible { outline: 2px solid #39ff6a; outline-offset: -6px; }
+.hack canvas.guy {
+  width: min(78vw, 420px); height: auto; aspect-ratio: 64 / 56; image-rendering: pixelated;
+  filter: drop-shadow(0 0 18px rgba(57,255,106,.35));
+}
+.term { background: rgba(0,0,0,.78); border: 1px solid #0f4a25; border-radius: 8px; padding: 10px 14px; max-width: min(92vw, 520px); text-align: left; font-size: 14px; line-height: 1.6; }
+.term .cmd::after { content: "▌"; animation: blink 1s steps(1) infinite; }
+.term .go { color: #fff; font-weight: 700; letter-spacing: .06em; text-shadow: 0 0 10px #39ff6a; }
+.term .dim { color: #2f9a55; font-size: 12px; }
+.term .warn { color: #ffcc4d; }
+@keyframes blink { 50% { opacity: 0; } }
+.hack-x {
+  position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 2;
+  width: 42px; height: 42px; border-radius: 10px; background: rgba(0,0,0,.7); color: #39ff6a; border: 1px solid #0f4a25;
+  font: 700 20px ui-monospace, monospace; cursor: pointer;
+}
+.hack-x:hover { border-color: #39ff6a; }
+#flasher { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .term .cmd::after { animation: none; } }
 </style>
 </head>
 <body>
 
 <div class="wrap" lang="tr">
-  <header>
+  <header class="top">
+    <div>
     <h1>Poker <span>Kazanma Oranı</span></h1>
     <p>Elindeki 2 kartı ve masadaki kartları seç, rakip sayısını belirle. Oran, kalan kartlar binlerce kez rastgele dağıtılarak (Monte Carlo) hesaplanır ve sen seçim yaptıkça güncellenir.</p>
+    </div>
+    <button class="btn gear" id="openSettings" type="button" aria-label="Ayarlar" title="Ayarlar">⚙</button>
   </header>
 
   <div class="layout">
@@ -187,6 +250,43 @@ header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
   </div>
 </div>
 
+<dialog class="settings" id="settings" aria-labelledby="settingsTitle">
+  <div class="shead">
+    <h2 id="settingsTitle">Ayarlar</h2>
+    <button class="btn" id="closeSettings" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <div class="sgroup">
+    <span class="label">Simülasyon hassasiyeti</span>
+    <div class="seg" id="simSeg"></div>
+  </div>
+  <div class="sgroup">
+    <span class="label">Tema</span>
+    <div class="seg" id="themeSeg"></div>
+  </div>
+  <div class="sgroup">
+    <button class="pirate" id="pirate" type="button" aria-label="Korsan: hacker ekranını aç">
+      <svg id="pirateIcon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"></svg>
+      <span>Korsan<small>Gizli hacker modu</small></span>
+    </button>
+  </div>
+</dialog>
+
+<div class="hack" id="hack" hidden>
+  <canvas class="rain" id="rain"></canvas>
+  <button class="hack-x" id="hackClose" type="button" aria-label="Hacker ekranını kapat">✕</button>
+  <button class="hack-stage" id="hackStage" type="button" aria-label="Yazılımı başlat">
+    <canvas class="guy" id="guy" width="64" height="56"></canvas>
+    <div class="term">
+      <div class="cmd">root@cyd:~$ ./AliEnes_CYD_v18</div>
+      <div class="go" id="hackGo">[ BAŞLATMAK İÇİN BİR KEZ DOKUN ]</div>
+      <div class="dim" id="hackInfo">CYD kartını USB ile bağla · Chrome veya Edge</div>
+    </div>
+  </button>
+  <esp-web-install-button id="flasher" manifest="firmware/manifest.json">
+    <button slot="activate" type="button" tabindex="-1">yükle</button>
+  </esp-web-install-button>
+</div>
+
 <script>
 (function () {
   const RANKS = "23456789TJQKA";
@@ -194,7 +294,7 @@ header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
   const SUITS = ["♠","♥","♦","♣"];
   const SUITNAME = ["Maça","Kupa","Karo","Sinek"];
   const CATS = ["Yüksek kart","Bir çift (per)","İki çift (döper)","Üçlü","Kent (sıralı)","Renk (floş)","Full house","Kare","Sıralı renk"];
-  const TARGET = 150000;   // toplam simülasyon
+  let TARGET = 150000;     // toplam simülasyon (ayarlardan değişir)
   const CHUNK = 3000;      // kare başına
 
   // ---------- El değerlendirici (5–7 kart) ----------
@@ -403,7 +503,7 @@ header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
         <span class="label">El sonunda elinin olma ihtimali</span>
         <div class="dist">${dist}</div>
       </div>
-      <div class="meta">${s.n.toLocaleString("tr-TR")} / ${TARGET.toLocaleString("tr-TR")} simülasyon${s.n < TARGET ? " · hesaplanıyor…" : " · tamamlandı (±0,3%)"}</div>`;
+      <div class="meta">${s.n.toLocaleString("tr-TR")} / ${TARGET.toLocaleString("tr-TR")} simülasyon${s.n < TARGET ? " · hesaplanıyor…" : ` · tamamlandı (±${({50000:"0,5",150000:"0,3",500000:"0,2"})[TARGET] || "0,3"}%)`}</div>`;
     updatePot(equity);
   }
 
@@ -426,6 +526,173 @@ header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 
   $("clearBoard").addEventListener("click", () => { for (let i = 2; i < 7; i++) slots[i] = -1; active = nextEmpty(2); render(); restart(); });
   $("clearAll").addEventListener("click", () => { slots.fill(-1); active = 0; render(); restart(); });
+
+  // ---------- Ayarlar ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const settingsEl = $("settings");
+  const SIMS = [[50000, "Hızlı"], [150000, "Normal"], [500000, "Hassas"]];
+  const savedSim = parseInt(store.get("poker.sims"), 10);
+  if (SIMS.some(x => x[0] === savedSim)) TARGET = savedSim;
+  function buildSeg(el, items, cur, onPick) {
+    el.innerHTML = "";
+    items.forEach(([val, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = label;
+      b.setAttribute("aria-pressed", val === cur ? "true" : "false");
+      b.addEventListener("click", () => onPick(val));
+      el.appendChild(b);
+    });
+  }
+  function setTheme(t) {
+    document.body.classList.toggle("hacker", t === "hacker");
+    store.set("poker.theme", t);
+    buildSeg($("themeSeg"), [["klasik", "Klasik"], ["hacker", "Hacker"]], t, setTheme);
+  }
+  function buildSims() { buildSeg($("simSeg"), SIMS.map(([n, l]) => [n, `${l} · ${n.toLocaleString("tr-TR")}`]), TARGET, n => { TARGET = n; store.set("poker.sims", n); buildSims(); restart(); }); }
+  buildSims();
+  setTheme(store.get("poker.theme") === "hacker" ? "hacker" : "klasik");
+  $("openSettings").addEventListener("click", () => settingsEl.showModal());
+  $("closeSettings").addEventListener("click", () => settingsEl.close());
+  settingsEl.addEventListener("click", e => { if (e.target === settingsEl) settingsEl.close(); });
+
+  // Korsan piksel ikonu (16x16)
+  (function () {
+    const G = ["......kkkk......", "....kkkkkkkk....", "...kkkkwwkkkk...", "..kkkkwwwwkkkk..", ".kkkkkkwwkkkkkk.", "kkkkkkkkkkkkkkkk",
+               "..rrrrrrrrrrrr..", "..ssssssssssss..", "..spppssssesss..", "..sppsssssssss..", "..ssssssssssssg.", "..bssssssssssb..",
+               "..bbsmmmmmmsbb..", "...bbbbbbbbbb...", "....bbbbbbbb....", ".....bbbbbb....."];
+    const P = { k: "#15181c", w: "#f2f2f2", r: "#c8302c", s: "#e0a878", p: "#0d0d0d", e: "#222", g: "#e0b65a", b: "#5a3a22", m: "#7a2a22" };
+    let out = "";
+    G.forEach((row, y) => [...row].forEach((c, x) => { if (P[c]) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`; }));
+    $("pirateIcon").innerHTML = out;
+  })();
+
+  // ---------- Hacker ekranı ----------
+  const hackEl = $("hack"), rainEl = $("rain"), guyEl = $("guy");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let hackRaf = 0, ewtLoad = null;
+  function loadFlasher() {
+    if (!ewtLoad) ewtLoad = import("https://unpkg.com/esp-web-tools@10.1.1/dist/web/install-button.js?module").catch(err => { ewtLoad = null; throw err; });
+    return ewtLoad;
+  }
+
+  // Matrix yağmuru
+  const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF";
+  let drops = [], rctx = rainEl.getContext("2d"), FS = 16;
+  function sizeRain() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    rainEl.width = innerWidth * dpr; rainEl.height = innerHeight * dpr;
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.fillStyle = "#000"; rctx.fillRect(0, 0, innerWidth, innerHeight);
+    const cols = Math.ceil(innerWidth / FS);
+    drops = Array.from({ length: cols }, () => Math.random() * -innerHeight / FS);
+  }
+  function rainStep() {
+    rctx.fillStyle = "rgba(0,0,0,0.09)"; rctx.fillRect(0, 0, innerWidth, innerHeight);
+    rctx.font = `${FS}px "JetBrains Mono", monospace`;
+    for (let i = 0; i < drops.length; i++) {
+      const ch = GLYPHS[(Math.random() * GLYPHS.length) | 0], y = drops[i] * FS;
+      rctx.fillStyle = Math.random() < 0.06 ? "#d8ffe2" : "#22e05a";
+      rctx.fillText(ch, i * FS, y);
+      if (y > innerHeight && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 1;
+    }
+  }
+
+  // Piksel hacker (64x56)
+  const gctx = guyEl.getContext("2d");
+  function R(x, y, w, h, c) { gctx.fillStyle = c; gctx.fillRect(x, y, w, h); }
+  function drawGuy(f) {
+    gctx.clearRect(0, 0, 64, 56);
+    const cx = 32;
+    const HOOD = { 4: 5, 5: 7, 6: 8, 7: 9, 22: 12, 23: 14, 24: 16, 25: 18, 26: 19 };
+    for (let y = 4; y <= 46; y++) {
+      const hw = HOOD[y] || (y < 22 ? 10 : 20);
+      R(cx - hw, y, hw * 2, 1, "#1b2620");
+      R(cx - hw, y, 1, 1, "#2e4236");
+    }
+    // yüz boşluğu
+    const FACE = { 10: 4, 11: 5, 21: 5, 22: 4, 23: 3 };
+    for (let y = 9; y <= 24; y++) { const hw = (FACE[y] || 6) + 1; R(cx - hw, y, hw * 2, 1, "#101813"); }
+    for (let y = 10; y <= 23; y++) { const hw = FACE[y] || 6; R(cx - hw, y, hw * 2, 1, "#0a0806"); }
+    R(29, 19, 6, 3, "#3b2a1f"); R(30, 22, 4, 1, "#3b2a1f");   // çene (ekran ışığında)
+    R(31, 20, 3, 1, "#1a0f0a");                                 // sırıtma
+    // yeşil gözlük
+    const glow = f % 6 === 0 ? "#b6ffc9" : "#39ff6a";
+    R(26, 15, 5, 2, glow); R(34, 15, 5, 2, glow); R(31, 15, 3, 1, "#2a2f2c");
+    R(27, 15, 1, 1, "#eafff0"); R(35, 15, 1, 1, "#eafff0");
+    // kapüşon ipleri
+    R(28, 24, 1, 5, "#cfd8d2"); R(36, 24, 1, 5, "#cfd8d2");
+    // ekranın kapüşona vuran ışığı
+    gctx.fillStyle = f % 4 < 2 ? "rgba(57,255,106,.22)" : "rgba(57,255,106,.16)";
+    gctx.fillRect(14, 22, 36, 5);
+    // laptop kapağı (arkası)
+    R(17, 27, 31, 18, "#6d757c"); R(18, 28, 29, 16, "#a7b0b8"); R(18, 28, 29, 1, "#c9d1d7");
+    // kapakta yeşil kafatası logosu
+    const SK = [".XXXXX.", "XXXXXXX", "X..X..X", "XXXXXXX", ".XXXXX.", ".X.X.X."];
+    const lc = f % 8 < 4 ? "#1fbf4c" : "#39ff6a";
+    SK.forEach((row, y) => [...row].forEach((c, x) => { if (c === "X") R(29 + x, 32 + y, 1, 1, lc); }));
+    // klavye / taban
+    R(11, 45, 42, 2, "#7d868e"); R(11, 47, 42, 1, "#4b5258");
+    // eller (sırayla yazıyor)
+    const l = f % 2 ? -1 : 0, r = f % 2 ? 0 : -1;
+    R(9, 41 + l, 6, 3, "#1b2620"); R(13, 43 + l, 4, 2, "#8a5d43");
+    R(49, 41 + r, 6, 3, "#1b2620"); R(47, 43 + r, 4, 2, "#8a5d43");
+    // masa
+    R(0, 48, 64, 1, "#3a2a1c"); R(0, 49, 64, 7, "#1a120c");
+    // kahve kupası + buhar
+    R(55, 42, 5, 6, "#d9d9d9"); R(60, 43, 2, 1, "#d9d9d9"); R(61, 44, 1, 2, "#d9d9d9"); R(60, 46, 2, 1, "#d9d9d9");
+    R(56, 42, 3, 1, "#3b2416");
+    const st = f % 4;
+    R(56 + (st & 1), 39 - (st >> 1), 1, 1, "rgba(220,220,220,.6)"); R(58 - (st & 1), 37 - (st >> 1), 1, 1, "rgba(220,220,220,.4)");
+    // uçuşan bitler
+    gctx.fillStyle = "#39ff6a";
+    [[6, 10], [55, 14], [9, 30], [58, 28]].forEach(([x, y], i) => { if ((f + i) % 3) gctx.fillRect(x, (y + f + i * 3) % 40, 1, 2); });
+  }
+
+  function openHack() {
+    settingsEl.close();
+    setTheme("hacker");
+    hackEl.hidden = false;
+    document.body.style.overflow = "hidden";
+    loadFlasher().catch(() => {});
+    sizeRain();
+    let f = 0, last = 0, lastGuy = 0;
+    const tick = t => {
+      if (hackEl.hidden) return;
+      if (t - last > 45) { rainStep(); last = t; }
+      if (t - lastGuy > 140) { drawGuy(f++); lastGuy = t; }
+      hackRaf = reduce ? 0 : requestAnimationFrame(tick);
+    };
+    drawGuy(0);
+    if (reduce) { for (let i = 0; i < 40; i++) rainStep(); } else hackRaf = requestAnimationFrame(tick);
+    $("hackStage").focus();
+  }
+  function closeHack() {
+    hackEl.hidden = true;
+    document.body.style.overflow = "";
+    cancelAnimationFrame(hackRaf);
+  }
+  function hackMsg(go, info, warn) {
+    $("hackGo").textContent = go;
+    const i = $("hackInfo"); i.textContent = info; i.className = warn ? "dim warn" : "dim";
+  }
+  async function launch() {
+    if (!("serial" in navigator)) return hackMsg("[ ERİŞİM REDDEDİLDİ ]", "Bu tarayıcı USB seri bağlantıyı desteklemiyor. Bilgisayarda Chrome veya Edge ile aç.", true);
+    if (!window.isSecureContext) return hackMsg("[ ERİŞİM REDDEDİLDİ ]", "Sayfa HTTPS (veya localhost) üzerinden açılmalı.", true);
+    hackMsg("[ BAĞLANILIYOR… ]", "Açılan pencereden CYD kartının portunu seç.");
+    try { await loadFlasher(); } catch (e) { return hackMsg("[ BAĞLANTI HATASI ]", "Yükleyici indirilemedi, internet bağlantını kontrol et.", true); }
+    await customElements.whenDefined("esp-web-install-button");
+    $("flasher").querySelector('[slot="activate"]').click();
+    setTimeout(() => hackMsg("[ TEKRAR DENEMEK İÇİN DOKUN ]", "CYD kartını USB ile bağla · Chrome veya Edge"), 4000);
+  }
+  $("pirate").addEventListener("click", openHack);
+  $("hackClose").addEventListener("click", closeHack);
+  $("hackStage").addEventListener("click", launch);
+  addEventListener("keydown", e => { if (e.key === "Escape" && !hackEl.hidden) closeHack(); });
+  addEventListener("resize", () => { if (!hackEl.hidden) sizeRain(); });
 
   render(); buildOpps(); restart();
 })();
