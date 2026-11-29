@@ -67,7 +67,8 @@ LATCHES = [((54.0, LY1), (0, 1), 8.0),          # baş
            ((63.9, 64.0), (1, 0), 8.0)]         # ön kenar tarafı (iç kaburgaya)
 LATCH_T, LATCH_TOP, HOOK = 1.0, 10.0, 0.5
 PEG_R, PEG_OUT = 1.45, 1.6                      # kart pimleri: Ø2.9, kartın arkasından 1.6 mm çıkar (ısıl perçin)
-A_PINS = [(22.0, CY1 - 2.6), (48.0, CY1 - 2.6), (22.0, CY0 + 2.6), (48.0, CY0 + 2.6)]
+A_PINS = [(22.0, CY1 - 3.6), (48.0, CY1 - 3.6), (22.0, CY0 + 3.6), (48.0, CY0 + 3.6)]
+APIN_R, APIN_H, APIN_HOLE = 1.5, 1.6, 1.75   # hizalama pimleri Ø3 (ilk baskıda Ø2,2 kırıldı), delik Ø3,5
 D_PINS = [31.0, 53.5, 76.0]
 
 # baş kenar portları
@@ -193,7 +194,8 @@ def front_cover():
     cuts = [win, _slab(engr, T - 0.35, T + 0.1), _slab(recess, T - 0.6, T + 0.1)]
     lcd_clear = _box(XB - LCD_W / 2 - 0.3, XB + LCD_W / 2 + 0.3, YB + LCD_DY - LCD_H / 2 - 0.2, YB + LCD_DY + LCD_H / 2 + 0.2, Z_PCB1 - 1, ZC1 + 1)
     adds = [_cyl(2.75, Z_PCB1, ZC1 + 0.01, x, y) - lcd_clear for x, y in BOARD_HOLES]   # kart ayakları (cama bakan yüzü düz)
-    adds += [_cyl(1.1, ZC1 - 1.8, ZC1 + 0.01, x, y) for x, y in A_PINS]            # sayfa bloğu pimleri
+    adds += [_cyl(APIN_R, ZC1 - APIN_H, ZC1 + 0.01, x, y) for x, y in A_PINS]      # sayfa bloğu pimleri (Ø3)
+    adds += [bd.Pos(x, y, ZC1 - 0.6) * bd.Cone(APIN_R, APIN_R + 0.6, 0.61, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for x, y in A_PINS]   # kök pahı
     for s in adds:
         a += s
     for x, y in BOARD_HOLES:                                                        # kart pimleri (ısıl perçin)
@@ -242,8 +244,10 @@ def page_block():
     # vida pilotları (arka kapak), pim delikleri (ön kapak, sırt)
     for (cx, cy), (nx, ny), w in LATCHES:                                          # tırnak cepleri
         cuts.append(_latch_box(cx, cy, nx, ny, w + 0.6, -0.05, HOOK + 0.25, LATCH_TOP - 2.0, LATCH_TOP + 0.3))
-    cuts += [_cyl(1.2, ZC1 - 2.0, ZC1 + 0.1, x, y) for x, y in A_PINS]
-    cuts += [_xcyl(1.2, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]
+    cuts += [_cyl(APIN_HOLE, ZC1 - APIN_H - 0.4, ZC1 + 0.1, x, y) for x, y in A_PINS]
+    cuts += [_xcyl(APIN_HOLE, CX0 - 0.1, KX0 + 0.2, y, PEN_Z) for y in D_PINS]
+    cuts += [bd.Pos(x, y, ZC1 - 0.65) * bd.Cone(APIN_HOLE, APIN_HOLE + 0.75, 0.75, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for x, y in A_PINS]
+    cuts += [bd.Pos(CX0 + 0.65, y, PEN_Z) * bd.Rot(0, -90, 0) * bd.Cone(APIN_HOLE, APIN_HOLE + 0.75, 0.75, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)) for y in D_PINS]   # pim kök pahına giriş
     for cut in cuts:
         c -= cut
     block = _lab(c, "sayfa")
@@ -276,7 +280,8 @@ def spine():
     d -= _ycyl(3.45, H - 4.2, H + 1, PEN_X, PEN_Z)                                   # kapitalbant yuvası (et 0.8)
     d += _ycyl(3.5, H - 0.8, H - 0.2, PEN_X, PEN_Z) - _ycyl(3.25, H - 1, H, PEN_X, PEN_Z)   # tırnak halkası (0.15 mm sıkı geçer)
     for y in D_PINS:
-        d += _xcyl(1.05, SP - 0.01, SP + 1.4, y, PEN_Z)
+        d += _xcyl(APIN_R, SP - 0.01, SP + APIN_H, y, PEN_Z)                       # Ø3 (ilk baskıda Ø2,1 kırıldı)
+        d += bd.Pos(SP - 0.01, y, PEN_Z) * bd.Rot(0, 90, 0) * bd.Cone(APIN_R + 0.6, APIN_R, 0.61, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))   # kök pahı
     s = _lab(d, "sirt")
     return s
 
