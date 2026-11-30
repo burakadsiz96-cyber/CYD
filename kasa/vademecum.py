@@ -695,9 +695,16 @@ def p_sirt():
     return _lab(bd.Rot(90, 0, 0) * spine(), "sirt")
 
 
+def _ayak_baski():
+    """Ayak yan yatık: C menteşe katman düzleminde (halka kesintisiz çizgilerle basılır, takıp çıkarırken
+    katmanlardan ayrılmaz). Plakanın eğik kenarı tablaya yatsın diye 1° döndürülür."""
+    a = math.degrees(math.atan2((BARREL_L - 7.0) / 2, STRUT_L))
+    return bd.Rot(0, 90, 0) * (bd.Rot(0, 0, a) * strut_local())
+
+
 @model
 def p_ayak():
-    return _lab(bd.Rot(180, 0, 0) * strut_local(), "ayak")
+    return _lab(_ayak_baski(), "ayak")
 
 
 @model
@@ -744,8 +751,14 @@ def _plate(parts, gap=6.0):
 def t_cikolata():
     """Kapak rengi: ön kapak, arka kapak, sırt, şövale ayağı."""
     parts = [_lab(_on_kapak_baski(), "on_kapak"), _lab(_arka_kapak_baski(), "arka_kapak"), _lab(bd.Rot(90, 0, 0) * spine(), "sirt"),
-             _lab(bd.Rot(180, 0, 0) * strut_local(), "ayak")]
+             _lab(_ayak_baski(), "ayak")]
     return bd.Compound(children=_plate(parts), label="t_cikolata")
+
+
+@model
+def t_cikolata_on_ayak():
+    """Yalnız yeniden basılacaklar: ön kapak ve ayak."""
+    return bd.Compound(children=_plate([_lab(_on_kapak_baski(), "on_kapak"), _lab(_ayak_baski(), "ayak")]), label="t_cikolata_on_ayak")
 
 
 @model
@@ -771,5 +784,5 @@ def t_kirmizi():
 
 if __name__ == "__main__":
     for m in (vademecum, vm_dikey, vm_yatay, vm_kalem, vm_patlatma, vm_ic, p_on_kapak, p_arka_kapak, p_sayfa, p_sirt, p_ayak,
-              p_baslik, p_arma, p_kose_on, p_kose_arka, p_kurdele, p_kapitalbant, t_cikolata, t_krem, t_sari, t_kirmizi):
+              p_baslik, p_arma, p_kose_on, p_kose_arka, p_kurdele, p_kapitalbant, t_cikolata, t_cikolata_on_ayak, t_krem, t_sari, t_kirmizi):
         m()
