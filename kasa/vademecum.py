@@ -60,8 +60,8 @@ LX0, LX1, LY0, LY1 = CX0 + 1.6, CX1 - 1.3, CY0 + 2.4, CY1 - 2.4   # kartın alt�
 LCD_Y = YB + USB_SIGN * LCD_DY            # camın merkezi (dünya y)
 VIEW_Y = YB + USB_SIGN * VIEW_DY          # görüntü alanının merkezi (dünya y)
 GLASS_W, GLASS_H = 45.0, 69.0              # camın görünen siyah alanı, ölçüldü (4,5 x 6,9 cm)
-WX, WY = XB, LCD_Y                         # ekran penceresi: camın tamamı (köşelere parmakla dokunulabilsin)
-WIN_W, WIN_H = GLASS_W, GLASS_H
+WX, WY = XB, LCD_Y                         # ekran penceresi camın ortasında
+WIN_W, WIN_H = GLASS_W + 2.0, GLASS_H - 6.0  # baskıda denendi: üstte ve altta 3 mm boşluk kapandı, enine her yandan 1 mm (köşelere parmak) -> 47 x 63
 
 BOARD_HOLES = [(XB + sx * HOLE_X / 2, YB + sy * HOLE_Y / 2) for sx in (-1, 1) for sy in (-1, 1)]
 # arka kapak vidasız: dört esnek tırnak (merkez, duvar normali, en); kanca sayfa bloğundaki cebe oturur
@@ -165,8 +165,8 @@ def _frame_line(w, h, r, x, y, width=0.5):
 
 
 # ============================================================== ön kapak (A)
-EDGE_IN = 2.0                              # kenar süsünün kenardan içeriliği (pencere büyüyünce 4 -> 2)
-WIN_FRAME = 2.2                            # pencere çerçeve çizgisi: pencere kenarından 2,2 mm dışarıda (eskiden 2,6; pahla arası ~1 mm)
+EDGE_IN = 1.5                              # kenar süsünün kenardan içeriliği (pencere büyüyünce 4 -> 1,5)
+WIN_FRAME = 2.1                            # pencere çerçeve çizgisi: pencere kenarından 2,1 mm dışarıda (eskiden 2,6; pahla arası ~0,85 mm)
 _WIN_HALF = WIN_H / 2 + WIN_FRAME + 0.25    # pencere + çerçeve çizgisi
 TITLE_Y = round((WY + _WIN_HALF + H - EDGE_IN - 0.25) / 2, 1)   # çerçeve çizgisi ile kenar süsü arasının ortası
 CART_Y = round((WY - _WIN_HALF + EDGE_IN + 0.25) / 2, 1)
