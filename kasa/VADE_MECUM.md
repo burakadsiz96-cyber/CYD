@@ -85,7 +85,7 @@ Bu kontroller genel tasarım kuralları; önce küçük parçalarla yazıcının
 | TP4056 | Başta sırt tarafında, USB-C'si baştaki şarj deliğine oturur |
 | Anahtar | Başın ortasında, kolu baş kenardan çıkar; arka kapaktaki beşikte durur |
 
-Kablolama (fotoğraftaki devre; çizim: `render/vademecum/kablolama.png`):
+Kablolama (fotoğraftaki devre; çizim: `render/vademecum/kablolama.png`; ölçüm listesi: `MULTIMETRE_TESTI.md`):
 
 1. Pil → TP4056 B+/B−
 2. TP4056 OUT+ → anahtar → MT3608 VIN+
